@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>تدريب التظليل المرن - نافس</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --moe-blue: #00737a;
+            --moe-light-blue: #e6f2f3;
+            --accent-gold: #b38e5d;
+            --bg-gray: #f4f7f9;
+            --text-dark: #333;
+            --white: #ffffff;
+            --success-green: #28a745;
+            --warning-red: #dc3545;
+            --warning-yellow: #ffc107;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body { background-color: var(--bg-gray); color: var(--text-dark); line-height: 1.6; }
+
+        /* الشريط العلوي */
+        .top-nav {
+            background-color: var(--moe-blue);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .logo-section { font-weight: 800; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
+
+        /* الحاوية الرئيسية */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* قسم الأسئلة */
+        .questions-section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            color: var(--moe-blue);
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--moe-blue);
+            padding-bottom: 10px;
+        }
+
+        .question-item {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            background: var(--moe-blue);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        /* قسم ورقة التظليل */
+        .answer-sheet-section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .answer-sheet-title {
+            color: var(--moe-blue);
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--moe-blue);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .answer-sheet-instruction {
+            background: var(--moe-light-blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-right: 4px solid var(--moe-blue);
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .tools-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        .tool-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #999;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .tool-btn:hover {
+            background: var(--moe-light-blue);
+            border-color: var(--moe-blue);
+        }
+
+        .tool-btn.active {
+            background: var(--moe-blue);
+            color: white;
+            border-color: var(--moe-blue);
+        }
+
+        .answer-row {
+            display: grid;
+            grid-template-columns: 40px repeat(4, 1fr);
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            transition: 0.3s;
+        }
+
+        .answer-row.active {
+            background: var(--moe-light-blue);
+            border-color: var(--moe-blue);
+        }
+
+        .row-number {
+            font-weight: 800;
+            color: var(--moe-blue);
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        /* حاوية الرسم (Canvas) */
+        .bubble-canvas-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+        }
+
+        .bubble-canvas {
+            border: 3px solid #999;
+            border-radius: 50%;
+            cursor: crosshair;
+            background: white;
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .bubble-canvas:hover {
+            box-shadow: 0 0 10px rgba(0, 115, 122, 0.2);
+        }
+
+        .bubble-canvas.correct {
+            border-color: var(--success-green);
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.5);
+        }
+
+        .bubble-canvas.warning {
+            border-color: var(--warning-yellow);
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .bubble-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 700;
+            color: var(--moe-blue);
+            font-size: 0.9rem;
+        }
+
+        /* شريط الحالة */
+        .status-bar {
+            background: var(--moe-light-blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-right: 4px solid var(--moe-blue);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-item .value {
+            color: var(--moe-blue);
+            font-weight: 800;
+        }
+
+        /* رسائل التوجيه */
+        .guidance-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+            font-weight: 600;
+            display: none;
+        }
+
+        .guidance-box.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .guidance-box.success {
+            background: #d4edda;
+            border-color: var(--success-green);
+            color: #155724;
+        }
+
+        .guidance-box.error {
+            background: #f8d7da;
+            border-color: var(--warning-red);
+            color: #721c24;
+        }
+
+        /* أزرار التحكم */
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-clear {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #c82333;
+        }
+
+        .btn-check {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .btn-check:hover {
+            background: #218838;
+        }
+
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+
+        /* شاشة النتائج */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .results-screen.show {
+            display: block;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--moe-blue);
+            margin-bottom: 20px;
+        }
+
+        .results-score {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--success-green);
+            margin: 30px 0;
+        }
+
+        .results-message {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-weight: 700;
+            margin-top: 40px;
+            border-top: 1px solid #ddd;
+        }
+
+        .bubble-info {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .answer-sheet-section {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .answer-row {
+                grid-template-columns: 30px repeat(4, 1fr);
+                gap: 10px;
+                padding: 10px;
+            }
+
+            .bubble-canvas-container {
+                width: 70px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="logo-section">
+        <span>✏️ تدريب التظليل المرن والانسيابي</span>
+    </div>
+    <div style="font-size: 0.95rem; font-weight: 700;">
+        مدارس النبلاء الأهلية - الصف الثالث الابتدائي
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- قسم الأسئلة -->
+    <div class="questions-section" id="questions-section">
+        <div class="section-title">📚 الأسئلة</div>
+        <div id="questions-container"></div>
+    </div>
+
+    <!-- قسم ورقة التظليل -->
+    <div class="answer-sheet-section">
+        <div class="answer-sheet-title">📋 ورقة الإجابة</div>
+        
+        <div class="answer-sheet-instruction">
+            <strong>تعليمات:</strong> اختري الأداة المناسبة (قلم أو ممحاة) ثم ظللي الدائرة بحرية. لا توجد قيود صارمة!
+        </div>
+
+        <div class="tools-bar">
+            <button class="tool-btn active" id="pencil-btn" onclick="selectTool('pencil')">✏️ قلم</button>
+            <button class="tool-btn" id="eraser-btn" onclick="selectTool('eraser')">🧹 ممحاة</button>
+        </div>
+
+        <div id="answer-sheet-container"></div>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <span>عدد الأسئلة المجابة:</span>
+                <span class="value" id="answered-count">0 / 10</span>
+            </div>
+            <div class="status-item">
+                <span>الإجابات الصحيحة:</span>
+                <span class="value" id="correct-count">0</span>
+            </div>
+            <div class="status-item">
+                <span>النسبة المئوية:</span>
+                <span class="value" id="percentage">0%</span>
+            </div>
+        </div>
+
+        <div id="guidance-message" class="guidance-box"></div>
+
+        <div class="control-buttons">
+            <button class="btn btn-clear" onclick="clearAllAnswers()">🗑️ مسح الجميع</button>
+            <button class="btn btn-check" onclick="checkAnswers()">✓ تحقق من الإجابات</button>
+            <button class="btn btn-reset" onclick="resetSheet()">🔄 ابدئي من جديد</button>
+        </div>
+    </div>
+</div>
+
+<div id="results-screen" class="results-screen">
+    <div class="results-title">🎉 تم إكمال التدريب!</div>
+    <div class="results-score" id="final-score">0%</div>
+    <div class="results-message" id="results-message"></div>
+    <button class="btn btn-check" onclick="resetSheet()" style="max-width: 300px; margin: 0 auto;">🔄 تدريب آخر</button>
+</div>
+
+<div class="footer">
+    برنامج تدريبي تفاعلي مرن لتعليم الطالبات مهارة التظليل الانسيابي في اختبارات نافس
+</div>
+
+<script>
+    const quizData = [
+        { question: "ما نوع النص: الطائر الصغير؟", options: ["قصة", "شعر", "وصفة", "إعلان"], correct: 0 },
+        { question: "ماذا بحث عنه الطائر الصغير؟", options: ["الماء", "الطعام", "العش", "الأصدقاء"], correct: 1 },
+        { question: "أين وجد الطائر الطعام؟", options: ["في الغابة", "في البيت", "في الحديقة", "في السماء"], correct: 2 },
+        { question: "اختر الفعل الماضي:", options: ["يكتب", "تكتب", "كتب", "اكتب"], correct: 2 },
+        { question: "ما الاسم الصحيح؟", options: ["يجري", "جميل", "محمد", "سريع"], correct: 2 },
+        { question: "اختر الجملة الصحيحة:", options: ["الكتاب يقرأ الطالبة", "الطالبة تقرأ الكتاب", "قراءة الطالبة الكتاب", "الكتاب والطالبة"], correct: 1 },
+        { question: "معنى كلمة 'مشرق':", options: ["مظلم", "بارد", "مضيء وجميل", "ممل"], correct: 2 },
+        { question: "المرادف لكلمة 'جائع':", options: ["شبعان", "جوعان", "نعسان", "عطشان"], correct: 1 },
+        { question: "كم عدد الجمل في النص؟", options: ["3 جمل", "4 جمل", "5 جمل", "6 جمل"], correct: 2 },
+        { question: "الفكرة الرئيسية للنص:", options: ["الطائر يطير", "بحث عن الطعام", "الحديقة جميلة", "النوم مهم"], correct: 1 }
+    ];
+
+    let fillPercentage = {};
+    let currentTool = 'pencil';
+    let canvases = [];
+
+    const BUBBLE_RADIUS = 40;
+    const CENTER_X = 50;
+    const CENTER_Y = 50;
+    const BRUSH_SIZE = 6;
+
+    function init() {
+        renderQuestions();
+        renderAnswerSheet();
+        updateStatus();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        
+        quizData.forEach((q, idx) => {
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `
+                <div class="question-text">
+                    <span class="question-number">${idx + 1}</span>
+                    ${q.question}
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function renderAnswerSheet() {
+        const container = document.getElementById('answer-sheet-container');
+        container.innerHTML = '';
+        
+        quizData.forEach((q, idx) => {
+            const row = document.createElement('div');
+            row.className = 'answer-row';
+            row.id = `row-${idx}`;
+            
+            let html = `<div class="row-number">${idx + 1}</div>`;
+            
+            q.options.forEach((opt, optIdx) => {
+                const letter = String.fromCharCode(65 + optIdx);
+                html += `
+                    <div style="text-align: center;">
+                        <div class="bubble-canvas-container">
+                            <canvas 
+                                class="bubble-canvas" 
+                                id="canvas-${idx}-${optIdx}"
+                                width="100"
+                                height="100"
+                                data-question="${idx}"
+                                data-option="${optIdx}">
+                            </canvas>
+                            <div class="bubble-label">${letter}</div>
+                        </div>
+                        <div class="bubble-info" id="info-${idx}-${optIdx}">0%</div>
+                    </div>
+                `;
+            });
+            
+            row.innerHTML = html;
+            container.appendChild(row);
+        });
+
+        initializeCanvases();
+    }
+
+    function initializeCanvases() {
+        document.querySelectorAll('.bubble-canvas').forEach(canvas => {
+            const ctx = canvas.getContext('2d');
+            const qIdx = parseInt(canvas.dataset.question);
+            const oIdx = parseInt(canvas.dataset.option);
+            
+            canvases.push(canvas);
+            fillPercentage[`${qIdx}-${oIdx}`] = 0;
+            
+            drawEmptyCircle(ctx);
+            
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('touchmove', handleTouch);
+            canvas.addEventListener('touchend', stopDrawing);
+        });
+    }
+
+    function drawEmptyCircle(ctx) {
+        ctx.clearRect(0, 0, 100, 100);
+        ctx.strokeStyle = '#999';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(CENTER_X, CENTER_Y, BUBBLE_RADIUS, 0, 2 * Math.PI);
+        ctx.stroke();
+    }
+
+    function startDrawing(e) {
+        e.preventDefault();
+        draw(e);
+    }
+
+    function draw(e) {
+        const canvas = e.target;
+        if (!canvas.classList.contains('bubble-canvas')) return;
+        
+        if (e.buttons === 0 && e.type !== 'touchmove') return;
+        
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left;
+        const y = (e.clientY || e.touches?.[0]?.clientY) - rect.top;
+        
+        const ctx = canvas.getContext('2d');
+        const qIdx = parseInt(canvas.dataset.question);
+        const oIdx = parseInt(canvas.dataset.option);
+        
+        if (currentTool === 'pencil') {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#333333';
+            ctx.beginPath();
+            ctx.arc(x, y, BRUSH_SIZE / 2, 0, 2 * Math.PI);
+            ctx.fill();
+        } else if (currentTool === 'eraser') {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.clearRect(x - BRUSH_SIZE, y - BRUSH_SIZE, BRUSH_SIZE * 2, BRUSH_SIZE * 2);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        
+        updateFillPercentage(canvas, qIdx, oIdx);
+    }
+
+    function stopDrawing(e) {
+        // لا شيء
+    }
+
+    function handleTouch(e) {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const canvas = e.target;
+        
+        const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
+            clientX: touch.clientX,
+            clientY: touch.clientY,
+            buttons: 1
+        });
+        
+        canvas.dispatchEvent(mouseEvent);
+    }
+
+    function updateFillPercentage(canvas, qIdx, oIdx) {
+        const ctx = canvas.getContext('2d');
+        const imageData = ctx.getImageData(0, 0, 100, 100);
+        const data = imageData.data;
+        
+        let filledPixels = 0;
+        for (let i = 3; i < data.length; i += 4) {
+            if (data[i] > 128) {
+                filledPixels++;
+            }
+        }
+        
+        const totalPixels = 100 * 100;
+        const percentage = Math.round((filledPixels / totalPixels) * 100);
+        fillPercentage[`${qIdx}-${oIdx}`] = percentage;
+        
+        document.getElementById(`info-${qIdx}-${oIdx}`).textContent = percentage + '%';
+        
+        if (percentage >= 60) {
+            canvas.classList.remove('warning');
+            canvas.classList.add('correct');
+        } else if (percentage > 0) {
+            canvas.classList.remove('correct');
+            canvas.classList.add('warning');
+        } else {
+            canvas.classList.remove('correct', 'warning');
+        }
+    }
+
+    function selectTool(tool) {
+        currentTool = tool;
+        document.getElementById('pencil-btn').classList.toggle('active', tool === 'pencil');
+        document.getElementById('eraser-btn').classList.toggle('active', tool === 'eraser');
+        showGuidance(`تم اختيار أداة: ${tool === 'pencil' ? 'القلم' : 'الممحاة'}`, 'success');
+    }
+
+    function updateStatus() {
+        let answered = 0;
+        for (let i = 0; i < quizData.length; i++) {
+            if (fillPercentage[`${i}-${quizData[i].correct}`] >= 60) {
+                answered++;
+            }
+        }
+        document.getElementById('answered-count').textContent = `${answered} / ${quizData.length}`;
+    }
+
+    function clearAllAnswers() {
+        document.querySelectorAll('.bubble-canvas').forEach(canvas => {
+            const ctx = canvas.getContext('2d');
+            drawEmptyCircle(ctx);
+            canvas.classList.remove('correct', 'warning');
+            
+            const qIdx = parseInt(canvas.dataset.question);
+            const oIdx = parseInt(canvas.dataset.option);
+            fillPercentage[`${qIdx}-${oIdx}`] = 0;
+            document.getElementById(`info-${qIdx}-${oIdx}`).textContent = '0%';
+        });
+        updateStatus();
+        showGuidance('تم مسح جميع الإجابات', 'success');
+    }
+
+    function checkAnswers() {
+        let correct = 0;
+        let answered = 0;
+        
+        for (let i = 0; i < quizData.length; i++) {
+            const correctOption = quizData[i].correct;
+            const fillPercent = fillPercentage[`${i}-${correctOption}`] || 0;
+            
+            if (fillPercent >= 60) {
+                answered++;
+                correct++;
+            } else if (fillPercent > 0) {
+                answered++;
+            }
+        }
+        
+        if (answered === 0) {
+            showGuidance('⚠️ يرجى تظليل إجابات قبل الفحص', 'error');
+            return;
+        }
+        
+        const percentage = Math.round((correct / quizData.length) * 100);
+        
+        document.getElementById('correct-count').textContent = correct;
+        document.getElementById('percentage').textContent = percentage + '%';
+        
+        showResults(correct, percentage, answered);
+    }
+
+    function showResults(correct, percentage, answered) {
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const resultsMessage = document.getElementById('results-message');
+        
+        finalScore.textContent = percentage + '%';
+        
+        let message = '';
+        if (percentage === 100) {
+            message = '🌟 ممتاز! أنتِ متقنة للتظليل المرن والانسيابي!';
+        } else if (percentage >= 80) {
+            message = '👍 عمل رائع جداً! استمري في التدريب.';
+        } else if (percentage >= 60) {
+            message = '📚 جيد! تحتاجين لمزيد من التدريب.';
+        } else {
+            message = '🔄 حاولي مرة أخرى وركزي على ملء الدوائر بشكل أفضل.';
+        }
+        
+        resultsMessage.textContent = `${message}\n\nعدد الإجابات الصحيحة: ${correct} من ${quizData.length}`;
+        
+        document.getElementById('questions-section').style.display = 'none';
+        document.querySelector('.answer-sheet-section').style.display = 'none';
+        resultsScreen.classList.add('show');
+    }
+
+    function resetSheet() {
+        document.querySelectorAll('.bubble-canvas').forEach(canvas => {
+            const ctx = canvas.getContext('2d');
+            drawEmptyCircle(ctx);
+            canvas.classList.remove('correct', 'warning');
+            
+            const qIdx = parseInt(canvas.dataset.question);
+            const oIdx = parseInt(canvas.dataset.option);
+            fillPercentage[`${qIdx}-${oIdx}`] = 0;
+            document.getElementById(`info-${qIdx}-${oIdx}`).textContent = '0%';
+        });
+        
+        document.getElementById('correct-count').textContent = '0';
+        document.getElementById('percentage').textContent = '0%';
+        updateStatus();
+        
+        document.getElementById('results-screen').classList.remove('show');
+        document.getElementById('questions-section').style.display = 'block';
+        document.querySelector('.answer-sheet-section').style.display = 'block';
+        
+        showGuidance('تم إعادة تعيين ورقة الإجابة', 'success');
+    }
+
+    function showGuidance(message, type = 'success') {
+        const box = document.getElementById('guidance-message');
+        box.textContent = message;
+        box.className = `guidance-box show ${type}`;
+        
+        setTimeout(() => {
+            box.classList.remove('show');
+        }, 3000);
+    }
+
+    init();
+</script>
+</body>
+</html>
